@@ -11,7 +11,7 @@ android {
     ndkVersion = "27.1.12297006"
 
     defaultConfig {
-        applicationId = "com.bloodtv.tv"
+        applicationId = "io.github.mdavalos1993.bloodmobile"
         minSdk = 28
         targetSdk = 35
         versionCode = 11

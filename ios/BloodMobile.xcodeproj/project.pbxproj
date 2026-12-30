@@ -1,0 +1,214 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000001 = {
+			isa = "PBXFileReference";
+			path = "BloodMobile.app";
+			explicitFileType = "wrapper.application";
+			sourceTree = "BUILT_PRODUCTS";
+			includeInIndex = 0;
+		};
+		000000000000000000000002 = {
+			isa = "PBXFileReference";
+			path = "BloodMobileApp.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 = {
+			isa = "PBXFileReference";
+			path = "Catalog.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000028 = {
+			isa = "PBXFileReference";
+			path = "en.lproj/Localizable.strings";
+			lastKnownFileType = "text.plist.strings";
+			sourceTree = "<group>";
+			name = "en";
+		};
+		000000000000000000000029 = {
+			isa = "PBXFileReference";
+			path = "es.lproj/Localizable.strings";
+			lastKnownFileType = "text.plist.strings";
+			sourceTree = "<group>";
+			name = "es";
+		};
+		00000000000000000000002A = {
+			isa = "PBXFileReference";
+			path = "ar.lproj/Localizable.strings";
+			lastKnownFileType = "text.plist.strings";
+			sourceTree = "<group>";
+			name = "ar";
+		};
+		00000000000000000000002B = {
+			isa = "PBXFileReference";
+			path = "tr.lproj/Localizable.strings";
+			lastKnownFileType = "text.plist.strings";
+			sourceTree = "<group>";
+			name = "tr";
+		};
+		000000000000000000000004 = {
+			isa = "PBXVariantGroup";
+			name = "Localizable.strings";
+			children = (000000000000000000000028, 000000000000000000000029, 00000000000000000000002A, 00000000000000000000002B, );
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 = {
+			isa = "PBXGroup";
+			path = "BloodMobile";
+			children = (000000000000000000000002, 000000000000000000000003, 000000000000000000000004, );
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = (000000000000000000000001, );
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 = {
+			isa = "PBXGroup";
+			children = (000000000000000000000005, 000000000000000000000006, );
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000002;
+		};
+		00000000000000000000000C = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000003;
+		};
+		000000000000000000000008 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (00000000000000000000000B, 00000000000000000000000C, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000009 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000000D = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000004;
+		};
+		00000000000000000000000A = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = (00000000000000000000000D, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000015 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				ARCHS = "arm64";
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_VERSION = "5.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		000000000000000000000016 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				ARCHS = "arm64";
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_VERSION = "5.0";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+		};
+		000000000000000000000014 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (000000000000000000000015, 000000000000000000000016, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		000000000000000000000018 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.mdavalos1993.bloodmobile";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "Blood Mobile";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/build/$(PLATFORM_NAME)/bloodtv_core.h";
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/build/$(PLATFORM_NAME)", );
+				OTHER_LDFLAGS = ("$(inherited)", "-lbloodtv_core", "-lz", );
+				CODE_SIGN_STYLE = "Automatic";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		000000000000000000000019 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.mdavalos1993.bloodmobile";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "Blood Mobile";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/build/$(PLATFORM_NAME)/bloodtv_core.h";
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/build/$(PLATFORM_NAME)", );
+				OTHER_LDFLAGS = ("$(inherited)", "-lbloodtv_core", "-lz", );
+				CODE_SIGN_STYLE = "Automatic";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+		};
+		000000000000000000000017 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (000000000000000000000018, 000000000000000000000019, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		00000000000000000000001A = {
+			isa = "PBXNativeTarget";
+			name = "BloodMobile";
+			productName = "BloodMobile";
+			productType = "com.apple.product-type.application";
+			productReference = 000000000000000000000001;
+			buildConfigurationList = 000000000000000000000017;
+			buildPhases = (000000000000000000000008, 000000000000000000000009, 00000000000000000000000A, );
+			buildRules = ();
+			dependencies = ();
+		};
+		00000000000000000000001B = {
+			isa = "PBXProject";
+			buildConfigurationList = 000000000000000000000014;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "en";
+			hasScannedForEncodings = 0;
+			knownRegions = ("en", "es", "ar", "tr", "Base", );
+			mainGroup = 000000000000000000000007;
+			productRefGroup = 000000000000000000000006;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (00000000000000000000001A, );
+		};
+	};
+	rootObject = 00000000000000000000001B;
+}

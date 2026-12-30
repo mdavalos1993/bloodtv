@@ -1,3 +1,13 @@
+# Blood Mobile · Android e iOS
+
+Esta rama adapta BloodTV para teléfonos Android y añade un proyecto de iOS con SwiftUI y AVPlayer. Ambos clientes usan el núcleo Blood del repositorio original. La versión móvil es experimental y de uso no comercial.
+
+[Guía de compilación y pruebas](MOBILE.md) · [Android](android/) · [iOS](ios/) · [Licencia](LICENSE)
+
+Los siguientes binarios, capturas e instrucciones de escritorio corresponden al proyecto original.
+
+---
+
 <div align="center">
 
 # BloodTV

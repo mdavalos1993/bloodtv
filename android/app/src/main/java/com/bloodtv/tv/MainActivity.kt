@@ -1,6 +1,7 @@
 package com.bloodtv.tv
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.ViewGroup
@@ -14,6 +15,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,6 +44,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -207,260 +212,291 @@ private fun Modifier.returnFocus(key: String, opened: MutableState<String?>): Mo
 
 @Composable
 private fun BrowseScreen(state: BloodTvUiState, vm: BloodTvViewModel) {
-    Row(modifier = Modifier.fillMaxSize()) {
-        // Left TV Navigation Sidebar
-        Column(
-            modifier = Modifier
-                .width(268.dp)
-                .fillMaxHeight()
-                .background(BgPanel)
-                .padding(horizontal = 16.dp, vertical = 20.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 18.dp, start = 4.dp)
-            ) {
-                Box(
+    var showMenu by rememberSaveable { mutableStateOf(false) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val uiMode = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK
+        val compact = maxWidth < 840.dp && uiMode != Configuration.UI_MODE_TYPE_TELEVISION
+        BackHandler(enabled = compact && showMenu) { showMenu = false }
+        Row(Modifier.fillMaxSize().then(if (compact) Modifier.safeDrawingPadding() else Modifier)) {
+            // Compact screens show one pane at a time.
+            if (!compact || showMenu) {
+                Column(
                     modifier = Modifier
-                        .size(12.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Crimson)
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = "BloodTV",
-                    color = TextPrimary,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "v${state.coreVersion}",
-                    color = TextMuted,
-                    fontSize = 12.sp,
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-            ) {
-                TvActionButton(
-                    label = words(R.string.add_source),
-                    accent = true,
-                    modifier = Modifier.weight(1f),
-                    onClick = { vm.openAddDialog(true) },
-                )
-                TvActionButton(
-                    label = words(R.string.epg),
-                    accent = false,
-                    modifier = Modifier.weight(0.75f),
-                    onClick = { vm.openEpgDialog(true) },
-                )
-            }
-            TvActionButton(
-                label = words(R.string.sync_from_mac),
-                accent = false,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                onClick = { vm.openSyncDialog(true) },
-            )
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                item {
-                    SidebarItem(
-                        label = words(R.string.all_channels),
-                        badge = "${state.channels.size}",
-                        selected = state.section == NavSection.ALL,
-                        onClick = { vm.selectSection(NavSection.ALL) },
-                    )
-                }
-                item {
-                    SidebarItem(
-                        label = words(R.string.favorites),
-                        badge = "${state.favorites.size}",
-                        selected = state.section == NavSection.FAVORITES,
-                        onClick = { vm.selectSection(NavSection.FAVORITES) },
-                    )
-                }
-                val vodCount = state.channels.count { it.isVod }
-                if (vodCount > 0) {
-                    item {
-                        SidebarItem(
-                            label = words(R.string.movies),
-                            badge = "$vodCount",
-                            selected = state.section == NavSection.VOD,
-                            onClick = { vm.selectSection(NavSection.VOD) },
+                        .then(if (compact) Modifier.fillMaxWidth() else Modifier.width(268.dp))
+                        .fillMaxHeight()
+                        .background(BgPanel)
+                        .padding(horizontal = 16.dp, vertical = 20.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 18.dp, start = 4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Crimson)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "BloodTV",
+                            color = TextPrimary,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (compact) {
+                            Spacer(Modifier.weight(1f))
+                            IconButton(onClick = { showMenu = false }) {
+                                Icon(Icons.Default.Close, words(R.string.back), tint = TextPrimary)
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "v${state.coreVersion}",
+                            color = TextMuted,
+                            fontSize = 12.sp,
                         )
                     }
-                }
-                if (state.series.isNotEmpty()) {
-                    item {
-                        SidebarItem(
-                            label = words(R.string.series),
-                            badge = "${state.series.size}",
-                            selected = state.section == NavSection.SERIES,
-                            onClick = { vm.selectSection(NavSection.SERIES) },
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    ) {
+                        TvActionButton(
+                            label = words(R.string.add_source),
+                            accent = true,
+                            modifier = Modifier.weight(1f),
+                            onClick = { vm.openAddDialog(true) },
+                        )
+                        TvActionButton(
+                            label = words(R.string.epg),
+                            accent = false,
+                            modifier = Modifier.weight(0.75f),
+                            onClick = { vm.openEpgDialog(true) },
                         )
                     }
-                }
-                item {
-                    SidebarItem(
-                        label = words(R.string.tv_guide),
-                        badge = if (state.epg.totalPrograms > 0) "${state.epg.totalPrograms}" else "",
-                        selected = state.section == NavSection.TV_GUIDE,
-                        onClick = { vm.selectSection(NavSection.TV_GUIDE) },
+                    TvActionButton(
+                        label = words(R.string.sync_from_mac),
+                        accent = false,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        onClick = { vm.openSyncDialog(true) },
                     )
-                }
 
-                item {
-                    SidebarItem(
-                        label = words(R.string.language),
-                        badge = AppLanguage.current(LocalContext.current).label,
-                        selected = false,
-                        onClick = { vm.openLanguageDialog(true) },
-                    )
-                }
-
-                if (state.sources.isNotEmpty()) {
-                    item {
-                        SectionHeading(words(R.string.playlists))
-                    }
-                    itemsIndexed(state.sources) { idx, src ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        item {
                             SidebarItem(
-                                label = src.name,
-                                badge = if (src.isXtream) "XT" else "M3U",
-                                selected = idx == state.activeSourceIndex,
-                                modifier = Modifier.weight(1f),
-                                onClick = { vm.loadSource(idx) },
+                                label = words(R.string.all_channels),
+                                badge = "${state.channels.size}",
+                                selected = state.section == NavSection.ALL,
+                                onClick = { vm.selectSection(NavSection.ALL); showMenu = false },
                             )
-                            IconButton(
-                                onClick = { vm.removeSource(idx) },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = words(R.string.remove_playlist),
-                                    tint = TextMuted,
-                                    modifier = Modifier.size(16.dp),
+                        }
+                        item {
+                            SidebarItem(
+                                label = words(R.string.favorites),
+                                badge = "${state.favorites.size}",
+                                selected = state.section == NavSection.FAVORITES,
+                                onClick = { vm.selectSection(NavSection.FAVORITES); showMenu = false },
+                            )
+                        }
+                        val vodCount = state.channels.count { it.isVod }
+                        if (vodCount > 0) {
+                            item {
+                                SidebarItem(
+                                    label = words(R.string.movies),
+                                    badge = "$vodCount",
+                                    selected = state.section == NavSection.VOD,
+                                    onClick = { vm.selectSection(NavSection.VOD); showMenu = false },
+                                )
+                            }
+                        }
+                        if (state.series.isNotEmpty()) {
+                            item {
+                                SidebarItem(
+                                    label = words(R.string.series),
+                                    badge = "${state.series.size}",
+                                    selected = state.section == NavSection.SERIES,
+                                    onClick = { vm.selectSection(NavSection.SERIES); showMenu = false },
+                                )
+                            }
+                        }
+                        item {
+                            SidebarItem(
+                                label = words(R.string.tv_guide),
+                                badge = if (state.epg.totalPrograms > 0) "${state.epg.totalPrograms}" else "",
+                                selected = state.section == NavSection.TV_GUIDE,
+                                onClick = { vm.selectSection(NavSection.TV_GUIDE); showMenu = false },
+                            )
+                        }
+
+                        item {
+                            SidebarItem(
+                                label = words(R.string.language),
+                                badge = AppLanguage.current(LocalContext.current).label,
+                                selected = false,
+                                onClick = { vm.openLanguageDialog(true) },
+                            )
+                        }
+
+                        if (state.sources.isNotEmpty()) {
+                            item {
+                                SectionHeading(words(R.string.playlists))
+                            }
+                            itemsIndexed(state.sources) { idx, src ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    SidebarItem(
+                                        label = src.name,
+                                        badge = if (src.isXtream) "XT" else "M3U",
+                                        selected = idx == state.activeSourceIndex,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { vm.loadSource(idx); showMenu = false },
+                                    )
+                                    IconButton(
+                                        onClick = { vm.removeSource(idx) },
+                                        modifier = Modifier.size(32.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Close,
+                                            contentDescription = words(R.string.remove_playlist),
+                                            tint = TextMuted,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (state.groups.isNotEmpty()) {
+                            item {
+                                SectionHeading(words(R.string.groups))
+                            }
+                            items(state.groups) { g ->
+                                SidebarItem(
+                                    label = groupLabel(g.name),
+                                    badge = "${g.count}",
+                                    selected = state.section == NavSection.GROUP && state.selectedGroup == g.name,
+                                    onClick = { vm.selectSection(NavSection.GROUP, g.name); showMenu = false },
                                 )
                             }
                         }
                     }
+
+                    Text(
+                        text = state.status.say(LocalContext.current),
+                        color = TextMuted,
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 10.dp, start = 4.dp)
+                    )
                 }
 
-                if (state.groups.isNotEmpty()) {
-                    item {
-                        SectionHeading(words(R.string.groups))
+            }
+            if (!compact || !showMenu) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(horizontal = if (compact) 12.dp else 24.dp, vertical = 16.dp)
+                ) {
+                    // Top Header + Fuzzy Search Bar
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+                    ) {
+                        if (compact) {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(Icons.Default.Menu, words(R.string.playlists), tint = TextPrimary)
+                            }
+                        }
+                        val heading = when (state.section) {
+                            NavSection.ALL -> words(R.string.all_channels)
+                            NavSection.FAVORITES -> words(R.string.favorites)
+                            NavSection.VOD -> words(R.string.movies)
+                            NavSection.SERIES -> state.activeSeries?.name?.ifBlank { null } ?: words(R.string.series)
+                            NavSection.TV_GUIDE -> words(R.string.tv_guide)
+                            NavSection.GROUP -> if (state.selectedGroup.isEmpty()) words(R.string.group) else groupLabel(state.selectedGroup)
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = heading,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = TextPrimary,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = words(R.string.channels_shown, state.visibleIndices.size),
+                                color = TextMuted,
+                                fontSize = 12.sp,
+                            )
+                        }
+
+                        if (!compact) BrowseControls(state, vm, compact)
                     }
-                    items(state.groups) { g ->
-                        SidebarItem(
-                            label = groupLabel(g.name),
-                            badge = "${g.count}",
-                            selected = state.section == NavSection.GROUP && state.selectedGroup == g.name,
-                            onClick = { vm.selectSection(NavSection.GROUP, g.name) },
+                    if (compact) {
+                        BrowseControls(state, vm, compact)
+                        Spacer(Modifier.height(12.dp))
+                    }
+
+                    if (state.loading) {
+                        LinearProgressIndicator(
+                            color = Crimson,
+                            trackColor = BgCard,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                        )
+                    }
+
+                    if (state.section == NavSection.TV_GUIDE) {
+                        TvGuideTimeline(state = state, onPlay = { vm.playChannel(it) })
+                    } else if (state.section == NavSection.SERIES) {
+                        SeriesBrowser(state = state, vm = vm)
+                    } else {
+                        ChannelList(
+                            state = state,
+                            onPlay = { vm.playChannel(it) },
+                            onToggleFav = { vm.toggleFavorite(it.url) },
                         )
                     }
                 }
             }
-
-            Text(
-                text = state.status.say(LocalContext.current),
-                color = TextMuted,
-                fontSize = 11.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.dp, start = 4.dp)
-            )
         }
+    }
+}
 
-        // Main Content Pane
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(horizontal = 24.dp, vertical = 20.dp)
-        ) {
-            // Top Header + Fuzzy Search Bar
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
-            ) {
-                val heading = when (state.section) {
-                    NavSection.ALL -> words(R.string.all_channels)
-                    NavSection.FAVORITES -> words(R.string.favorites)
-                    NavSection.VOD -> words(R.string.movies)
-                    NavSection.SERIES -> state.activeSeries?.name?.ifBlank { null } ?: words(R.string.series)
-                    NavSection.TV_GUIDE -> words(R.string.tv_guide)
-                    NavSection.GROUP -> if (state.selectedGroup.isEmpty()) words(R.string.group) else groupLabel(state.selectedGroup)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = heading,
-                        color = TextPrimary,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = words(R.string.channels_shown, state.visibleIndices.size),
-                        color = TextMuted,
-                        fontSize = 12.sp,
-                    )
-                }
-
-                if (state.section == NavSection.TV_GUIDE) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TvActionButton(words(R.string.hours_back), false, onClick = { vm.shiftGuideHours(-2) })
-                        TvActionButton(words(R.string.now), true, onClick = { vm.shiftGuideHours(0) })
-                        TvActionButton(words(R.string.hours_ahead), false, onClick = { vm.shiftGuideHours(2) })
-                    }
-                } else {
-                    OutlinedTextField(
-                        value = state.query,
-                        onValueChange = { vm.updateQuery(it) },
-                        placeholder = { Text(words(R.string.search_channels), color = TextMuted) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Crimson,
-                            unfocusedBorderColor = BorderSubtle,
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedContainerColor = BgCard,
-                            unfocusedContainerColor = BgCard,
-                        ),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.width(300.dp)
-                    )
-                }
-            }
-
-            if (state.loading) {
-                LinearProgressIndicator(
-                    color = Crimson,
-                    trackColor = BgCard,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
-                )
-            }
-
-            if (state.section == NavSection.TV_GUIDE) {
-                TvGuideTimeline(state = state, onPlay = { vm.playChannel(it) })
-            } else if (state.section == NavSection.SERIES) {
-                SeriesBrowser(state = state, vm = vm)
-            } else {
-                ChannelList(
-                    state = state,
-                    onPlay = { vm.playChannel(it) },
-                    onToggleFav = { vm.toggleFavorite(it.url) },
-                )
-            }
+@Composable
+private fun BrowseControls(state: BloodTvUiState, vm: BloodTvViewModel, compact: Boolean) {
+    if (state.section == NavSection.TV_GUIDE) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TvActionButton(words(R.string.hours_back), false, onClick = { vm.shiftGuideHours(-2) })
+            TvActionButton(words(R.string.now), true, onClick = { vm.shiftGuideHours(0) })
+            TvActionButton(words(R.string.hours_ahead), false, onClick = { vm.shiftGuideHours(2) })
         }
+    } else {
+        OutlinedTextField(
+            value = state.query,
+            onValueChange = { vm.updateQuery(it) },
+            placeholder = { Text(words(R.string.search_channels), color = TextMuted) },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Crimson,
+                unfocusedBorderColor = BorderSubtle,
+                focusedTextColor = TextPrimary,
+                unfocusedTextColor = TextPrimary,
+                focusedContainerColor = BgCard,
+                unfocusedContainerColor = BgCard,
+            ),
+            shape = RoundedCornerShape(10.dp),
+            modifier = if (compact) Modifier.fillMaxWidth() else Modifier.width(300.dp)
+        )
     }
 }
 
@@ -1108,6 +1144,8 @@ private fun PlayerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .horizontalScroll(rememberScrollState())
                     .background(
                         Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE000000)))
                     )
@@ -1271,7 +1309,7 @@ private fun AddSourceDialog(
         textContentColor = TextPrimary,
         title = { Text(words(R.string.add_source_title), fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.width(420.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.width(420.dp).verticalScroll(rememberScrollState())) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvActionButton(words(R.string.m3u_url), tab == 0, Modifier.weight(1f)) { tab = 0 }
                     TvActionButton("Xtream Codes", tab == 1, Modifier.weight(1f)) { tab = 1 }
