@@ -1,0 +1,117 @@
+name: Android preview
+on:
+  push:
+    branches: [mobile]
+permissions:
+  contents: read
+concurrency:
+  group: android-preview-v0.1.0
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: >-
+      github.repository == 'mdavalos1993/bloodtv' && github.actor == 'mdavalos1993' && startsWith(github.event.head_commit.message, 'release: Android v0.1.0')
+    name: Build and verify APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Ensure Clang is installed
+        run: |
+          set -euo pipefail
+          if ! command -v clang >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          clang --version
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Ensure Android SDK 35, NDK 27, and CMake 3.22.1
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.1.12297006" \
+            "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - name: Setup Blood
+        uses: ./.github/actions/setup-blood
+
+      - name: Cross-compile core_ffi & build Android APK
+        run: ./scripts/build_android
+
+      - name: Check signature, manifest and native libraries
+        run: |
+          set -euo pipefail
+          apk=Blood-Mobile-0.1.0-arm64.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          cd build
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" > manifest.txt
+          grep -F "package: name='io.github.mdavalos1993.bloodmobile' versionCode='12' versionName='0.1.0'" manifest.txt
+          grep -F "sdkVersion:'28'" manifest.txt
+          grep -F "launchable-activity: name='com.bloodtv.tv.MainActivity'" manifest.txt
+          unzip -tq "$apk"
+          for lib in core jni; do
+            unzip -p "$apk" "lib/arm64-v8a/libbloodtv_$lib.so" > "$lib.so"
+            readelf -h "$lib.so" | grep AArch64
+          done
+          sha256sum "$apk" | tee SHA256SUMS.txt
+          cp ../LICENSE LICENSE.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-preview
+          if-no-files-found: error
+          path: |
+            build/Blood-Mobile-0.1.0-arm64.apk
+            build/SHA256SUMS.txt
+            build/LICENSE.txt
+
+  publish:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the verified Android preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name android-preview
+          sha256sum --check SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          Primera versión preliminar para teléfonos, tablets y Android TV con Android 9 o superior y sistema ARM64.
+
+          Descarga el APK para instalarlo. Incluye navegación compacta, reproducción con Media3 e importación de listas con Blood. Usa tus propias fuentes autorizadas.
+
+          Es una compilación de prueba firmada con la clave temporal del entorno de compilación. Para instalar otra versión con una firma distinta tendrás que desinstalar esta. Guarda tus fuentes por separado.
+
+          Uso no comercial según [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/). Se adjunta la licencia original.
+
+          Required Notice: Copyright (c) 2026 iLyas Bakouch (https://github.com/isbkch/bloodtv)
+          NOTES
+          gh release create v0.1.0 --target "$GITHUB_SHA" --prerelease \
+            --title 'Blood Mobile v0.1.0 · Android ARM64' --notes-file notes.md \
+            Blood-Mobile-0.1.0-arm64.apk SHA256SUMS.txt LICENSE.txt
