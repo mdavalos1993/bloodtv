@@ -239,7 +239,7 @@ private fun BrowseScreen(state: BloodTvUiState, vm: BloodTvViewModel) {
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "BloodTV",
+                            text = words(R.string.app_name),
                             color = TextPrimary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
@@ -252,7 +252,7 @@ private fun BrowseScreen(state: BloodTvUiState, vm: BloodTvViewModel) {
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "v${state.coreVersion}",
+                            text = "v0.1.0",
                             color = TextMuted,
                             fontSize = 12.sp,
                         )

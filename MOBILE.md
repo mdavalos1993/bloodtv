@@ -9,7 +9,7 @@ No se incluyen cuentas ni canales. Usa una fuente autorizada.
 En la raíz del repositorio, con Blood 0.0.26, JDK 21, SDK 35, NDK 27.1.12297006 y CMake 3.22.1, ejecuta
 `./scripts/build_android`. En Linux define ANDROID_HOME. El script genera la biblioteca JNI y el APK ARM64
 en `build/`. Para desarrollo también puedes abrir `android/` en Android Studio después de generar la biblioteca.
-El APK de prueba utiliza la firma de depuración del proyecto original.
+El APK preliminar se firma con la clave de prueba del entorno de compilación. Al cambiar la firma, tendrás que desinstalar la versión anterior y volver a cargar las listas. Conserva tus fuentes por separado.
 
 El identificador de aplicación es `io.github.mdavalos1993.bloodmobile`. La interfaz compacta alterna
 entre menú y canales. Abre el menú superior, añade una fuente y selecciona un grupo. En TV se mantienen

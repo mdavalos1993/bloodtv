@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.mdavalos1993.bloodmobile"
         minSdk = 28
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.8.0"
+        versionCode = 12
+        versionName = "0.1.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
